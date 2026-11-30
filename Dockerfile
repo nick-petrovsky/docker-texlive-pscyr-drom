@@ -3,7 +3,13 @@ MAINTAINER Nick Petrovsky
 ENV DEBIAN_FRONTEND noninteractive
 
 # Install MS fonts and wavedrom-cli
-RUN sed -i'.bak' 's/$/ contrib/' /etc/apt/sources.list && \
+# Enable the "contrib" component: newer Debian images use deb822 files in
+# /etc/apt/sources.list.d/*.sources instead of /etc/apt/sources.list
+RUN if [ -f /etc/apt/sources.list ]; then \
+		sed -i'.bak' 's/$/ contrib/' /etc/apt/sources.list; \
+	else \
+		sed -i 's/^Components:.*/& contrib/' /etc/apt/sources.list.d/*.sources; \
+	fi && \
 	apt-get update -q && \
 	apt-get install -qqy -o=Dpkg::Use-Pty=0 --no-install-recommends npm ttf-mscorefonts-installer fontconfig && \
 	fc-cache -fv && \
